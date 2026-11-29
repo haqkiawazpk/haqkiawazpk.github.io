@@ -1,0 +1,22 @@
+name: Copy release asset to haq 29 Nov 2026 20:15
+on:
+  workflow_dispatch:
+jobs:
+  copy-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset and verify sha256
+        run: |
+          curl -L -o haq-ki-awaz.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-2015-29nov2026/haq-ki-awaz.html"
+          ls -lh haq-ki-awaz.html
+          echo "7ec40b837f12a4a4f3929247ca9f05eb55aaf11fad4cc91ae61806740ec731dd  haq-ki-awaz.html" | sha256sum -c -
+      - name: Commit downloaded file
+        run: |
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add haq-ki-awaz.html
+          git commit -m "Update haq-ki-awaz.html 29 Nov 2026 20:15"
+          git push
