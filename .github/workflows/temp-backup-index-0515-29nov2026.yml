@@ -1,0 +1,21 @@
+name: Backup index before replacing 29 Nov 2026 05:15
+on:
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Backup index.html
+        run: |
+          cp index.html haq-ki-awaz-before-0515-29nov2026.html
+          ls -lh haq-ki-awaz-before-0515-29nov2026.html
+      - name: Commit backup
+        run: |
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add haq-ki-awaz-before-0515-29nov2026.html
+          git commit -m "Backup index.html before replacing with haq-ki-awaz.html" || echo "No changes"
+          git push
