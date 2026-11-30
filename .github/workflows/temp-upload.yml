@@ -1,0 +1,22 @@
+name: Copy release asset to haq 0323 1 Dec 2026
+on:
+  workflow_dispatch:
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset
+        run: |
+          curl -L -o haq-ki-awaz.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-0323-1dec2026/haq-ki-awaz.html"
+          ls -lh haq-ki-awaz.html
+          echo "56168316d0552e469b8542e44ec95bb8a74b3561712eb9da0c0b33d979d74e07  haq-ki-awaz.html" | sha256sum -c -
+      - name: Commit haq-ki-awaz.html
+        run: |
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add haq-ki-awaz.html
+          git commit -m "Update haq-ki-awaz.html from temp-0323-1dec2026 release" || echo "No changes to commit"
+          git push
