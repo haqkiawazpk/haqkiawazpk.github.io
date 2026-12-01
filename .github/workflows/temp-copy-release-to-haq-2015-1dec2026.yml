@@ -1,0 +1,30 @@
+name: Copy release temp-2015-1dec2026 to index
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify release file
+        run: |
+          set -euo pipefail
+          curl -fL -o /tmp/haq-ki-awaz.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-2015-1dec2026/haq-ki-awaz.html"
+          test "$(stat -c %s /tmp/haq-ki-awaz.html)" = "26749879"
+          test "$(sha256sum /tmp/haq-ki-awaz.html | awk '{print $1}')" = "ea8f2c3fac1053374294978c3f5d1a560bf33adbcdda455a36f8f7af0e691bdb"
+          grep -F -q "shehbaz-putin-kremlin-meeting-economic-cooperation-dec2026" /tmp/haq-ki-awaz.html
+          grep -F -q "settlers-burn-taybeh-church-west-bank-dec2026" /tmp/haq-ki-awaz.html
+          cp /tmp/haq-ki-awaz.html haq-ki-awaz.html
+          cp /tmp/haq-ki-awaz.html index.html
+      - name: Commit updated files
+        run: |
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add haq-ki-awaz.html index.html
+          git commit -m "Update index.html and haq-ki-awaz.html from release temp-2015-1dec2026" || echo "No changes to commit"
+          git push
