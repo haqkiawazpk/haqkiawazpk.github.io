@@ -1,0 +1,27 @@
+name: Copy release asset to haq 1719 1 Dec 2026
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy-release-asset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset and copy to index.html and haq-ki-awaz.html
+        run: |
+          set -euo pipefail
+          curl -L -o /tmp/haq-ki-awaz-new.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-1719-1dec2026/haq-ki-awaz.html"
+          ls -lh /tmp/haq-ki-awaz-new.html
+          test "$(stat -c%s /tmp/haq-ki-awaz-new.html)" = "26477139"
+          echo "302d5bf17f738ec770672a90d298933d079e5f4930c28fe7ba5d3f741573e5f0  /tmp/haq-ki-awaz-new.html" | sha256sum -c -
+          grep -q 'munir-meets-gerasimov-moscow-defence-cooperation-dec2026' /tmp/haq-ki-awaz-new.html
+          grep -q 'uae-advanced-talks-brahmos-missiles-india-800m-dec2026' /tmp/haq-ki-awaz-new.html
+          cp /tmp/haq-ki-awaz-new.html index.html
+          cp /tmp/haq-ki-awaz-new.html haq-ki-awaz.html
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html haq-ki-awaz.html
+          git diff --cached --stat
+          git commit -m "Update index.html and haq-ki-awaz.html from release temp-1719-1dec2026"
+          git push
