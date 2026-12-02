@@ -1,0 +1,27 @@
+name: Copy release temp-1900-2dec2026 to index
+run-name: Copy release temp-1900-2dec2026 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset and replace index.html
+        run: |
+          set -e
+          curl -L -o /tmp/new-index.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-1900-2dec2026/haq-ki-awaz.html"
+          test "$(stat -c%s /tmp/new-index.html)" = "34836485"
+          echo "dd23d2faccb09bbc964c1d0049db9361d51eb19b17b5790e20d23fdacb220b2e  /tmp/new-index.html" | sha256sum -c -
+          grep -q "ihc-190m-clean-money-hearing-dec2026" /tmp/new-index.html
+          grep -q "trump-aliyev-strategic-charter-section907-dec2026" /tmp/new-index.html
+          cp /tmp/new-index.html index.html
+          wc -c index.html
+          sha256sum index.html
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html from temp-1900-2dec2026 release (2 Dec 2026, 19:00)" || echo "no changes"
+          git push
