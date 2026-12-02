@@ -1,0 +1,23 @@
+name: Copy release temp-0515-2dec2026 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy-release-to-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset and copy to index.html
+        run: |
+          curl -fL -o /tmp/new-index.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-0515-2dec2026/haq-ki-awaz.html"
+          test "$(wc -c < /tmp/new-index.html)" = "31071022"
+          test "$(sha256sum /tmp/new-index.html | cut -d' ' -f1)" = "4b3ba193bb32fdada2e9b378001bba2e8cf1ecd9e437d3be0625854bd6584f9b"
+          grep -q "punjab-teachers-black-day-dec2-pension-dec2026" /tmp/new-index.html
+          grep -q "michael-caine-dies-93-dec2026" /tmp/new-index.html
+          cp /tmp/new-index.html index.html
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html from temp-0515-2dec2026 release (2 Dec 2026, 05:15)"
+          git push
