@@ -1,0 +1,26 @@
+name: Temp update index 0230 3dec2026
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download verify and apply update
+        run: |
+          set -e
+          curl -fL https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-0230-3dec2026/haq-ki-awaz.html -o haq-ki-awaz.html
+          test "$(stat -c%s haq-ki-awaz.html)" -eq 42284524 || { echo "size mismatch, aborting"; exit 1; }
+          echo "204f9f02ed70d3679e22de5c1b73cd4d50a85a03f4b6bd3a7fdd552ece54e28a  haq-ki-awaz.html" | sha256sum -c -
+          test "$(grep -o 'ppp-continues-support-govt-dec2026' haq-ki-awaz.html | wc -l)" -eq 1 || { echo "ppp card count is not 1"; exit 1; }
+          test "$(grep -o 'us-fao-funding-threat-dec2026' haq-ki-awaz.html | wc -l)" -eq 1 || { echo "fao card count is not 1"; exit 1; }
+          if grep -q 'اپنی خبر خود' haq-ki-awaz.html; then echo "self-post section present, aborting"; exit 1; fi
+          cp haq-ki-awaz.html index.html
+          rm -f haq-ki-awaz.html
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Update index.html 3 Dec 2026 (temp-0230-3dec2026)"
+          git push
