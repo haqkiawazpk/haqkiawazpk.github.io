@@ -1,0 +1,29 @@
+name: Copy upload to index
+on:
+  workflow_dispatch:
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download temp-1315-2dec2026 --pattern 'haq-ki-awaz.html' --dir /tmp/upload --clobber
+          ls -lh /tmp/upload/haq-ki-awaz.html
+          sha256sum /tmp/upload/haq-ki-awaz.html
+          test "$(sha256sum /tmp/upload/haq-ki-awaz.html | cut -d' ' -f1)" = "75f5ccf3397c1808a7a123557d323db0ea3af84008e1f42613d4031c62ee4875"
+          cp /tmp/upload/haq-ki-awaz.html index.html
+          ls -lh index.html
+          grep -q 'pti-leader-murder-death-sentence-dec2026' index.html
+          grep -q 'ford-ends-car-production-germany-dec2026' index.html
+      - name: Commit index.html
+        run: |
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html 2 Dec 2026 1:15 PM" || echo "nothing to commit"
+          git push
