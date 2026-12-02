@@ -1,0 +1,31 @@
+name: Copy release temp-0615-2dec2026 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset
+        run: |
+          set -euo pipefail
+          curl -fL -o haq-ki-awaz.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-0615-2dec2026/haq-ki-awaz.html"
+          ls -l haq-ki-awaz.html
+          test "$(wc -c < haq-ki-awaz.html)" = "31268264"
+          echo "ac9faf7060cddee42df057e8eab81abe90dc5c7aacd077dd04c7777d94b12db1  haq-ki-awaz.html" | sha256sum -c -
+          grep -q "pak-russia-joint-statement-afghan-soil-dec2026" haq-ki-awaz.html
+          grep -q "warren-buffett-dies-96-dec2026" haq-ki-awaz.html
+          cp haq-ki-awaz.html index.html
+          rm haq-ki-awaz.html
+          ls -l index.html
+      - name: Commit index.html
+        run: |
+          set -euo pipefail
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git status --short
+          git commit -m "Update index.html from temp-0615-2dec2026 release (2 Dec 2026, 06:15)" || echo "nothing to commit"
+          git push
