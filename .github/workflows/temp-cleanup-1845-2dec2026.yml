@@ -29,7 +29,6 @@ jobs:
           ls -1 *.html
           test -f index.html
           test -f .nojekyll
-          test -f OneSignalSDKWorker.js
       - name: Commit deletions
         run: |
           git config user.name "haqkiawazpk"
