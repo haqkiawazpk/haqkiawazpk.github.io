@@ -1,0 +1,24 @@
+name: Copy release temp-2015-2dec2026 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset and replace index.html
+        run: |
+          set -e
+          curl -L -o /tmp/new-index.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-2015-2dec2026/haq-ki-awaz.html"
+          test "$(stat -c%s /tmp/new-index.html)" = "35520960"
+          echo "5b56b571ebad3cb848873c38e64f4549bc30a7580b1e4fb922a80f9db2138edb  /tmp/new-index.html" | sha256sum -c -
+          grep -q "pm-shehbaz-russia-railway-cargo-january-dec2026" /tmp/new-index.html
+          grep -q "lebanon-extradites-bassam-hassan-france-dec2026" /tmp/new-index.html
+          cp /tmp/new-index.html index.html
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html from temp-2015-2dec2026 release (2 Dec 2026, 20:15)" || echo "no changes to commit"
+          git push
