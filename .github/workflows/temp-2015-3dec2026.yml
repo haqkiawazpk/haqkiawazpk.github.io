@@ -1,0 +1,25 @@
+name: Copy release temp-2015-3dec2026 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy-release-to-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify release file
+        run: |
+          curl -L -o /tmp/new-index.html https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-2015-3dec2026/haq-ki-awaz.html
+          test "$(stat -c%s /tmp/new-index.html)" = "55325819"
+          echo "fabf5baeb6eee72f01190dd409835bdb721b0092b6a596e6ba475c624ff25d8c  /tmp/new-index.html" | sha256sum -c -
+          grep -q "جے یو آئی-ایف بلوچستان ہائی کورٹ پہنچ گئی" /tmp/new-index.html
+          grep -q "نوبل امن انعام کمیٹی کے سربراہ کو دوسری مدت نہ ملی" /tmp/new-index.html
+          cp /tmp/new-index.html index.html
+      - name: Commit index.html
+        run: |
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html from temp-2015-3dec2026 release (verified)"
+          git push
