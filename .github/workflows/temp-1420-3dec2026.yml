@@ -1,0 +1,26 @@
+name: Update index from temp-1420-3dec2026 release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update index from temp-1420-3dec2026 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/hqa
+          gh release download temp-1420-3dec2026 --pattern 'haq-ki-awaz.html' --dir /tmp/hqa
+          test "$(stat -c%s /tmp/hqa/haq-ki-awaz.html)" = '54797690'
+          echo "32bcdaa218922a548f72590c95857715c2d396f7d06cc80203bbd5e78e467a32  /tmp/hqa/haq-ki-awaz.html" | sha256sum -c -
+          grep -q 'pak-azerbaijan-judicial-mou-dec2026' /tmp/hqa/haq-ki-awaz.html
+          grep -q 'serbia-nis-sanctions-waiver-dec2026' /tmp/hqa/haq-ki-awaz.html
+          cp /tmp/hqa/haq-ki-awaz.html index.html
+          git config user.name 'haqkiawazpk'
+          git config user.email 'haqkiawazpk@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Update index from temp-1420-3dec2026 release' || exit 0
+          git push
