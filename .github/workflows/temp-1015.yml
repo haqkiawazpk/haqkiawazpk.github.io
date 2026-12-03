@@ -1,0 +1,21 @@
+name: temp-1015
+on:
+  workflow_dispatch:
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: |
+          set -e
+          git config --global user.name "haqkiawazpk"
+          git config --global user.email "haqkiawazpk@users.noreply.github.com"
+          git clone "https://x-access-token:${{ github.token }}@github.com/haqkiawazpk/haqkiawazpk.github.io.git" work
+          cd work
+          curl -L -o haq-ki-awaz.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-1015-3dec2026/haq-ki-awaz.html"
+          echo "4d934c2c05640c162d79cb540142cb094d625a36da89b7e9e767a832bc47c43e  haq-ki-awaz.html" | sha256sum -c -
+          cp haq-ki-awaz.html index.html
+          git add index.html
+          git commit -m "Update index.html from temp-1015-3dec2026 release (verified)"
+          git push origin main
