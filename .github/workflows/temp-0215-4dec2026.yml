@@ -1,0 +1,26 @@
+name: Copy release temp-0215-4dec2026 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify release asset
+        run: |
+          curl -fL -o /tmp/new-index.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-0215-4dec2026/haq-ki-awaz.html"
+          test "$(stat -c%s /tmp/new-index.html)" = "55844858"
+          echo "20ceae60bda24508c57c3632578b441aff7561b5990ae3c6f2d5e69892790d64  /tmp/new-index.html" | sha256sum -c -
+          grep -q "psx-kse100-plunge-2852-ubl-dec2026" /tmp/new-index.html
+          grep -q "india-delimitation-rajya-sabha-pass-177-65-dec2026" /tmp/new-index.html
+          grep -q "2:15 AM" /tmp/new-index.html
+      - name: Replace index.html and commit
+        run: |
+          cp /tmp/new-index.html index.html
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html from temp-0215-4dec2026 release (4 Dec 2026, 02:15)"
+          git push
