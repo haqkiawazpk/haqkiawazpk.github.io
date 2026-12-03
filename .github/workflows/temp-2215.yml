@@ -1,0 +1,21 @@
+name: temp-2215
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release file and commit as index.html
+        run: |
+          curl -L -o index.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-2215-3dec2026/haq-ki-awaz.html"
+          ls -l index.html
+          sha256sum index.html
+          test "$(sha256sum index.html | cut -d ' ' -f1)" = "4bd7e483cd0d02bc69c590f20ae8e28583f61adcb45c2af23a5bc322e31561c0"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet && echo "No changes to commit" || git commit -m "Update index.html - 3 Dec 2026 22:15"
+          git push
