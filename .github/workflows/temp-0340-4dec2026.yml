@@ -1,0 +1,25 @@
+name: Copy release temp-0340-4dec2026 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset and replace index.html
+        run: |
+          set -e
+          curl -L -o /tmp/new-index.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-0340-4dec2026/haq-ki-awaz.html"
+          test "$(stat -c%s /tmp/new-index.html)" = "55978420"
+          echo "f843bea3b0a7903b1a6175105528d6112d75025654828843e1d92c252aee8765  /tmp/new-index.html" | sha256sum -c -
+          grep -q "سندھ پر کوئی سمجھوتہ نہیں" /tmp/new-index.html
+          grep -q "روبیو کا کہنا ہے روس یوکرین امن معاہدے میں سنجیدہ نہیں" /tmp/new-index.html
+          cp /tmp/new-index.html index.html
+          sha256sum index.html
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html from temp-0340-4dec2026 release (4 Dec 2026, 03:40)" || echo "no changes to commit"
+          git push
