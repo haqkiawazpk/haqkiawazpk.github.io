@@ -1,0 +1,28 @@
+name: Update index from temp-1715-3dec2026 release
+on:
+  workflow_dispatch:
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset
+        run: |
+          curl -L -o /tmp/new-index.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-1715-3dec2026/haq-ki-awaz.html"
+          ls -l /tmp/new-index.html
+          test "$(stat -c %s /tmp/new-index.html)" = "55015110"
+          echo "4b0d1ee3258d6a84026435b2f3604d95fb58d48ef36fe6d5f49f684bff356cf8  /tmp/new-index.html" | sha256sum -c -
+          grep -q "govt-30-bills-ppp-objections-dec2026" /tmp/new-index.html
+          grep -q "uk-bev-sales-record-high-dec2026" /tmp/new-index.html
+          echo "govt-30-bills count:"; grep -c "govt-30-bills-ppp-objections-dec2026" /tmp/new-index.html || true
+          echo "uk-bev-sales count:"; grep -c "uk-bev-sales-record-high-dec2026" /tmp/new-index.html || true
+          cp /tmp/new-index.html index.html
+      - name: Commit index
+        run: |
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Update index.html from temp-1715-3dec2026 release (verified)"
+          git push
