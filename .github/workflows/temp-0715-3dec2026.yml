@@ -1,0 +1,27 @@
+name: Copy release temp-0715-3dec2026 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download, verify and commit index.html
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/haqkiawazpk/haqkiawazpk.github.io.git" repo
+          cd repo
+          gh release download temp-0715-3dec2026 --repo haqkiawazpk/haqkiawazpk.github.io --pattern haq-ki-awaz.html --dir /tmp
+          test "$(stat -c%s /tmp/haq-ki-awaz.html)" = "47592775"
+          echo "9bac3e071b4f10a5aa6705fa7033573705e3fc8f5f7cc9db57d122a6688401da  /tmp/haq-ki-awaz.html" | sha256sum -c -
+          grep -q "gohar-rejects-secret-deal-rumours-dec2026" /tmp/haq-ki-awaz.html
+          grep -q "russia-strikes-ukraine-24-dead-german-embassy-dec2026" /tmp/haq-ki-awaz.html
+          cp /tmp/haq-ki-awaz.html index.html
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Update index.html from temp-0715-3dec2026 release (verified)"
+          git push origin main
