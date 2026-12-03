@@ -1,0 +1,24 @@
+name: Update index from temp-1620-3dec2026 release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset and replace index.html
+        run: |
+          set -euo pipefail
+          curl -L -o haq-ki-awaz.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-1620-3dec2026/haq-ki-awaz.html"
+          ls -l haq-ki-awaz.html
+          test "$(stat -c%s haq-ki-awaz.html)" = "54930678"
+          echo "592ee7d09e47ef6896888e40ebeb096b2d1f63658a7493961a1e7dcb81721c84  haq-ki-awaz.html" | sha256sum -c -
+          cp haq-ki-awaz.html index.html
+          rm haq-ki-awaz.html
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html from temp-1620-3dec2026 release" || echo "No changes to commit"
+          git push
