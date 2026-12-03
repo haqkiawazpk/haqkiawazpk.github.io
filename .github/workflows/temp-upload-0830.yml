@@ -1,0 +1,27 @@
+name: Copy release temp-0830-3dec2026 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release asset, verify SHA-256 and replace index.html
+        run: |
+          set -euo pipefail
+          curl -L -o /tmp/new-index.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-0830-3dec2026/haq-ki-awaz.html"
+          test "$(stat -c%s /tmp/new-index.html)" = "48643659"
+          echo "c35e418a47d038c91926d04359ed3489d4c00cf4c960c05a5968da31a88824eb  /tmp/new-index.html" | sha256sum -c -
+          git config --global user.name "haqkiawazpk"
+          git config --global user.email "haqkiawazpk@users.noreply.github.com"
+          rm -rf repo
+          git clone "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          git checkout main
+          cp /tmp/new-index.html index.html
+          git add index.html
+          git commit -m "Update index.html from temp-0830-3dec2026 release (verified)"
+          git push origin main
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
