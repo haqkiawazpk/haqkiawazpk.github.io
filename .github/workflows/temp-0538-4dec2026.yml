@@ -1,0 +1,25 @@
+name: Update index.html from release temp-0538-4dec2026
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset and replace index.html
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download temp-0538-4dec2026 --pattern "haq-ki-awaz.html" --dir /tmp/release-asset
+          cp /tmp/release-asset/haq-ki-awaz.html index.html
+          sha256sum index.html
+          test "$(sha256sum index.html | cut -d' ' -f1)" = "fee162de66fc4973b12c1d460e9db410db91a96aede40d35f230006b6e003c98"
+      - name: Commit updated index.html
+        run: |
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html from release temp-0538-4dec2026" || exit 0
+          git push
