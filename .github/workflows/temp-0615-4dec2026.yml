@@ -1,0 +1,31 @@
+name: Temp update index 0615 4Dec2026
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset and replace index.html
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          curl -L -o /tmp/new-index.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-0615-4dec2026/haq-ki-awaz.html"
+          ls -l /tmp/new-index.html
+          test "$(stat -c%s /tmp/new-index.html)" = "56275819"
+          echo "5422f6c4b9864551266dbdaa05c4b2c4c2901fb450c8efb50f6fe69c2efae0a3  /tmp/new-index.html" | sha256sum -c -
+          grep -q "وزیراعظم کی واپسی پر مولانا فضل کے معاملے پر بڑی مشترکہ کوشش، صدر زرداری بھی کردار ادا کریں گے" /tmp/new-index.html
+          grep -q "غزہ میں سردیوں کے طوفان سے 22,500 خیمے ڈوب گئے، پانچ سالہ بچہ ڈوب کر جاں بحق" /tmp/new-index.html
+          cp /tmp/new-index.html index.html
+          ls -l index.html
+          sha256sum index.html
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html 0615 4 Dec 2026" || echo "No changes to commit"
+          git push
