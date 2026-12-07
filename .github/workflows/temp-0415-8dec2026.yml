@@ -1,0 +1,33 @@
+name: Copy release temp-0415-8dec2026 to index
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release download temp-0415-8dec2026 --repo haqkiawazpk/haqkiawazpk.github.io --pattern 'haq-ki-awaz.html' --dir /tmp/release
+          ls -l /tmp/release/haq-ki-awaz.html
+          test "$(stat -c %s /tmp/release/haq-ki-awaz.html)" = "57916394"
+          echo "84760398a70082a5cde384cb02e7a92be1f9dea363446fa50ae70e9f639fe00b  /tmp/release/haq-ki-awaz.html" | sha256sum -c -
+          grep -q 'US, Pakistan to resume political dialogue after a decade' /tmp/release/haq-ki-awaz.html
+          grep -q 'Eisenkot forms new Israeli government, paving way to end Netanyahu' /tmp/release/haq-ki-awaz.html
+          cp /tmp/release/haq-ki-awaz.html index.html
+          ls -l index.html
+      - name: Commit index.html
+        run: |
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html from release temp-0415-8dec2026" || echo "No changes to commit"
+          git push
