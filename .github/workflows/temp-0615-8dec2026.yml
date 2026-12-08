@@ -1,0 +1,24 @@
+name: Copy release temp-0615-8dec2026 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset and replace index.html
+        run: |
+          curl -L -o /tmp/new-index.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-0615-8dec2026/haq-ki-awaz.html"
+          test "$(stat -c%s /tmp/new-index.html)" = "58169308" || exit 1
+          echo "7980de0af594e26afec9ee942de20d041224cf3e707aeb1407aab57109113542  /tmp/new-index.html" | sha256sum -c -
+          grep -q "pti-lawyers-sisters-meet-imran-adiala-dec2026" /tmp/new-index.html
+          grep -q "Six PTI lawyers, sisters expected to meet Imran Khan at Adiala Jail today" /tmp/new-index.html
+          grep -q "Tuesday, 8 December 2026, 6:15 AM" /tmp/new-index.html
+          cp /tmp/new-index.html index.html
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html from temp-0615-8dec2026 release (8 Dec 2026, 06:15)" || echo "no changes to commit"
+          git push
