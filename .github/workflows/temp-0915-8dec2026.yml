@@ -1,0 +1,50 @@
+name: Copy release temp-0915-8dec2026 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset and replace index.html
+        run: |
+          curl -L -o /tmp/new-index.html "https://github.com/haqkiawazpk/haqkiawazpk.github.io/releases/download/temp-0915-8dec2026/haq-ki-awaz.html"
+          test "$(stat -c%s /tmp/new-index.html)" = "58459478" || exit 1
+          echo "ee62a47a8f7e2b5fdd08fc06ab15f3eceb1629dda7988027f5c98ffb6a481e82  /tmp/new-index.html" | sha256sum -c -
+          grep -q "bnu-students-protest-licence-revoked-dec2026" /tmp/new-index.html
+          grep -q "nigeria-declared-ebola-free-dec2026" /tmp/new-index.html
+          grep -q "Tuesday, 8 December 2026, 9:15 AM" /tmp/new-index.html
+          if grep -q "bushra-bibi-fresh-plea-al-shifa-eye-surgery-dec2026" /tmp/new-index.html; then echo "duplicate bushra card still present" >&2; exit 1; fi
+          cp /tmp/new-index.html index.html
+          git config user.name "haqkiawazpk"
+          git config user.email "haqkiawazpk@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update index.html from temp-0915-8dec2026 release (8 Dec 2026, 09:15)" || echo "no changes"
+          git push
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
