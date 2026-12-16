@@ -1,0 +1,30 @@
+name: Temp update 2115 16 Dec 2026
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, verify and install updated site file
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          mkdir -p /tmp/site-update
+          gh release download temp-2115-16dec2026 --pattern "haq-ki-awaz.html" --dir /tmp/site-update
+          test "$(stat -c%s /tmp/site-update/haq-ki-awaz.html)" -gt 20000000
+          grep -Eq "Pasni attack in Balochistan|پسنی حملہ" /tmp/site-update/haq-ki-awaz.html
+          grep -Eq "Israeli shell hits UN facility in Syria|شام میں اسرائیلی گولہ" /tmp/site-update/haq-ki-awaz.html
+          grep -q "9:15" /tmp/site-update/haq-ki-awaz.html
+          cp /tmp/site-update/haq-ki-awaz.html haq-ki-awaz.html
+          cp /tmp/site-update/haq-ki-awaz.html index.html
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add haq-ki-awaz.html index.html
+          git commit -m "Hourly news update 16 Dec 2026 21:15 PKT"
+          git push
