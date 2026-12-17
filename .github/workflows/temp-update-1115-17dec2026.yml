@@ -1,0 +1,33 @@
+name: temp-update-1115-17dec2026
+on:
+  push:
+    paths:
+      - .github/workflows/temp-update-1115-17dec2026.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pages-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and deploy updated page
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 -o new.html "https://github.com/haqkiawazpk/haq-ki-awaz/releases/download/temp-1115-17dec2026/haq-ki-awaz.html"
+          test -s new.html
+          test "$(stat -c%s new.html)" = "28498138"
+          grep -q 'fcc-suspends-punjab-local-govt-elections-schedule-dec17-2026' new.html
+          grep -q 'india-coal-mine-blast-death-toll-33-dec17-2026' new.html
+          cp new.html index.html
+          cp new.html haq-ki-awaz.html
+          rm new.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html haq-ki-awaz.html
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Hourly news update 2026-12-17 11:15 PKT"
+          git push
