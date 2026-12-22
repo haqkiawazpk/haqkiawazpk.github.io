@@ -1,0 +1,20 @@
+name: Update index
+on:
+  push:
+    paths:
+      - '.github/workflows/update-index-1715-22dec2026.yml'
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp haq-ki-awaz.html index.html
+          rm haq-ki-awaz.html .github/workflows/update-index-1715-22dec2026.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update index.html from haq-ki-awaz.html"
+          git push
